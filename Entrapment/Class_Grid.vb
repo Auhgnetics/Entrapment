@@ -1,5 +1,6 @@
 ﻿Public Class Class_Grid
     Public gridSpan As Integer
+    Public verticalFit As Integer
     Public horizontalFit As Integer = 20
     Public clientSize As Size
     Public boardWidth As Integer
@@ -7,6 +8,21 @@
     Public verticalStop As Short
     Public horizontalStop As Short
 
+    Public Sub Draw_Space(g As Graphics, ByRef _spaces As List(Of Class_GridSpace))
+        Dim _pen As New Pen(Brushes.CadetBlue, 2)
+        For Each index As Class_GridSpace In _spaces
+            g.DrawRectangle(_pen, index.gridRect)
+        Next
+    End Sub
+
+    Public Sub Get_Space(g As Graphics, ByRef _spaces As List(Of Class_GridSpace), _point As Point)
+        Dim _pen As New Pen(Brushes.Yellow, 3)
+        For Each i As Class_GridSpace In _spaces
+            If i.gridRect.Contains(_point) = True Then
+                g.DrawRectangle(_pen, i.gridRect)
+            End If
+        Next
+    End Sub
 
     Public Sub Draw_Grid(g As Graphics)
         Dim p1 As Point : Dim p2 As Point
@@ -25,15 +41,15 @@
 
     Public Function Calculate_Grid()
         'FIX THIS
-
         ' Grab current screen size
         clientSize = My.Forms.FormMain.ClientRectangle.Size
         'get 75% of width and set Spaces size
         boardWidth = (0.85 * clientSize.Width)
         gridSpan = boardWidth \ horizontalFit
         boardHeight = clientSize.Height
+        verticalFit = boardHeight \ gridSpan
         verticalStop = gridSpan * (boardHeight \ gridSpan)
-        horizontalStop = boardWidth \ gridSpan
+        horizontalStop = gridSpan * (boardWidth \ gridSpan)
         Return (horizontalStop * (boardHeight \ gridSpan))
     End Function
 

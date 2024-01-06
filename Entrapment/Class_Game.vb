@@ -20,30 +20,21 @@
     Dim imageName As String
     Dim deckPoint As New Point(0, 0)
     Public tiles As New List(Of Class_Tile)
-    Dim gridSpaces As New List(Of Class_GridSpace)
+    Public gridSpaces As New List(Of Class_GridSpace)
     Public grid As New Class_Grid
 
     Public Sub Load_Spaces()
-        Dim out As New IO.StreamWriter("out.txt")
+        'Dim out As New IO.StreamWriter("out.txt")
         Dim p As Point
-        Dim y As Integer = 0
-        'Do While y < grid.verticalStop
-        For x = 0 To grid.horizontalFit - 1
-            p.X = x * grid.gridSpan
-            p.Y = y
-            gridSpaces.Add(New Class_GridSpace(p, grid.gridSpan))
-            ' out.WriteLine(gridSpaces(c).gridRect.ToString)
-            y = +grid.gridSpan
-        Next x
-
-    End Sub
-
-    Public Sub Draw(ByVal g As Graphics)
-        'g.DrawImage(tiles(0).image, New PointF(50, 50))
-        grid.Draw_Grid(g)
-        For Each gs As Class_GridSpace In gridSpaces
-            g.DrawRectangle(Pens.BlueViolet, gs.gridRect)
-        Next
+        'Dim x As Integer = 0
+        'Dim y As Integer = 0
+        For y = 0 To (grid.verticalFit - 1)
+            For x = 0 To (grid.horizontalFit - 1)
+                p.X = x * grid.gridSpan
+                p.Y = y * grid.gridSpan
+                gridSpaces.Add(New Class_GridSpace(p, grid.gridSpan))
+            Next x
+        Next y
     End Sub
 
     Public Sub Load_Deck()

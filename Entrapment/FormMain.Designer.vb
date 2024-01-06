@@ -30,9 +30,12 @@ Partial Class FormMain
         ' 
         ' drawBox
         ' 
+        drawBox.AccessibleRole = AccessibleRole.None
         drawBox.Anchor = AnchorStyles.Bottom Or AnchorStyles.Right
         drawBox.BackColor = SystemColors.AppWorkspace
+        drawBox.BackgroundImageLayout = ImageLayout.None
         drawBox.Location = New Point(663, 94)
+        drawBox.Margin = New Padding(0)
         drawBox.Name = "drawBox"
         drawBox.Size = New Size(331, 417)
         drawBox.TabIndex = 0
@@ -41,21 +44,25 @@ Partial Class FormMain
         ' gameTimer
         ' 
         gameTimer.Enabled = True
-        gameTimer.Interval = 20
+        gameTimer.Interval = 1
         ' 
         ' FormMain
         ' 
-        AutoScaleDimensions = New SizeF(7F, 15F)
-        AutoScaleMode = AutoScaleMode.Font
+        AccessibleRole = AccessibleRole.None
+        AutoScaleMode = AutoScaleMode.None
+        BackgroundImageLayout = ImageLayout.None
         ClientSize = New Size(1119, 577)
+        ControlBox = False
         Controls.Add(drawBox)
-        DoubleBuffered = True
         FormBorderStyle = FormBorderStyle.None
+        ImeMode = ImeMode.Off
         MaximizeBox = False
         MinimizeBox = False
         Name = "FormMain"
+        ShowIcon = False
         SizeGripStyle = SizeGripStyle.Hide
         Text = "Entrapment [testing]"
+        WindowState = FormWindowState.Maximized
         CType(drawBox, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
     End Sub
