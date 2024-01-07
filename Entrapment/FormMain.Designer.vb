@@ -51,9 +51,11 @@ Partial Class FormMain
         AccessibleRole = AccessibleRole.None
         AutoScaleMode = AutoScaleMode.None
         BackgroundImageLayout = ImageLayout.None
+        CausesValidation = False
         ClientSize = New Size(1119, 577)
         ControlBox = False
         Controls.Add(drawBox)
+        DoubleBuffered = True
         FormBorderStyle = FormBorderStyle.None
         ImeMode = ImeMode.Off
         MaximizeBox = False
