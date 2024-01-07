@@ -22,12 +22,11 @@
     Public tiles As New List(Of Class_Tile)
     Public gridSpaces As New List(Of Class_GridSpace)
     Public grid As New Class_Grid
+    Public tempSpaces As New List(Of Class_GridSpace)
+
 
     Public Sub Load_Spaces()
-        'Dim out As New IO.StreamWriter("out.txt")
         Dim p As Point
-        'Dim x As Integer = 0
-        'Dim y As Integer = 0
         For y = 0 To (grid.verticalFit - 1)
             For x = 0 To (grid.horizontalFit - 1)
                 p.X = x * grid.gridSpan
@@ -35,6 +34,32 @@
                 gridSpaces.Add(New Class_GridSpace(p, grid.gridSpan))
             Next x
         Next y
+    End Sub
+
+    Public Sub Clear_Selected()
+        For Each i As Class_GridSpace In gridSpaces
+            i.selected = False
+        Next
+    End Sub
+
+    Public Sub Select_Space(_point As Point)
+        For Each i As Class_GridSpace In gridSpaces
+            If i.gridRect.Contains(_point) = True Then
+                'select space
+                'add space to temp list for drawing
+                i.Select_Space()
+            End If
+        Next
+    End Sub
+
+    Public Sub Highlight_Space(_point As Point)
+        For Each i As Class_GridSpace In gridSpaces
+            If i.gridRect.Contains(_point) = True Then
+                i.image = i.highlightImage
+                i.Highlight_Space()
+                'tempSpaces.Add(i)
+            End If
+        Next
     End Sub
 
     Public Sub Load_Deck()

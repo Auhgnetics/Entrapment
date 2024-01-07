@@ -4,26 +4,20 @@
     Public gameGraphics As Graphics
     Dim t1 As DateTime : Dim t2 As DateTime
     Dim td As TimeSpan
-    Dim pp As Point
+    Dim prevPoint As Point : Dim tempPoint As Point
     Dim p1 As Point : Dim p2 As Point
     Dim gs As Class_GridSpace
 
     Private Sub FormMain_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        game.GameState = Class_Game.State.Stopped
         gameTimer.Stop()
         'make game fullscreen
         drawBox.Dock = DockStyle.Right
         ' Initialize the game loop and set state to STOPPED
         game.numSpaces = game.grid.Calculate_Grid()
         drawBox.Width = game.grid.boardWidth
-        'gameGraphics = drawBox.CreateGraphics
         game.Load_Deck()
         game.Load_Spaces()
-
-    End Sub
-
-    Private Sub FormMain_Click(sender As Object, e As EventArgs) Handles MyBase.Click
-        'game.GameState = Class_Game.State.Running
-        gameTimer.Start()
     End Sub
 
     Private Sub FormMain_KeyDown(sender As Object, e As KeyEventArgs) Handles MyBase.KeyDown
@@ -33,33 +27,33 @@
         End Select
     End Sub
 
-    Private Sub drawBox_Click(sender As Object, e As EventArgs) Handles drawBox.Click
-        ' get mouse position
-
-
-
-        'find grid space to highlight
-
-
+    Private Sub drawBox_Click(sender As Object, e As MouseEventArgs)
+        If e.Button = MouseButtons.Left Then
+            tempPoint = drawBox.PointToClient(MousePosition)
+            game.Select_Space(tempPoint)
+        ElseIf e.Button = MouseButtons.Right Then
+            ' Right click
+        End If
     End Sub
 
     Private Sub gameTimer_Tick(sender As Object, e As EventArgs) Handles gameTimer.Tick
+        game.Highlight_Space(prevPoint)
 
-        Get_Space(pp)
         'Draw_Grid()
         drawBox.Invalidate()
-
-
     End Sub
-    Public Sub Draw_Space()
-        For Each index As Class_GridSpace In game.gridSpaces
-            If index.selected = True Then
-                gameGraphics.DrawRectangle(index.hlPen, index.gridRect)
-            ElseIf index.selected = False Then
-                gameGraphics.DrawRectangle(Pens.Black, index.gridRect)
-            End If
+    Public Sub Draw_Space(e As PaintEventArgs)
+        'Need to sort spaces
+        'only draw the spaces that have changed
+        ' make a temp list to store a copy of drawables
 
-        Next
+        If game.GameState = Class_Game.State.Running Then
+
+            For Each i As Class_GridSpace In game.gridSpaces
+                e.Graphics.DrawImage(i.image, i.gridRect)
+            Next
+            game.tempSpaces.Clear()
+        End If
     End Sub
     Public Sub Draw_Grid()
         For i = 0 To game.grid.boardWidth Step game.grid.gridSpan
@@ -75,34 +69,32 @@
         Next i
     End Sub
 
-    Public Sub Get_Space(_point As Point)
-
-        For Each i As Class_GridSpace In game.gridSpaces
-            gs = i
-            If i.gridRect.Contains(_point) = True Then
-                i.selected = True
-                i.highlight = Color.Yellow
-            Else
-                gs.selected = False
-            End If
-        Next
-    End Sub
-
     Private Sub drawBox_Paint(sender As Object, e As PaintEventArgs) Handles drawBox.Paint
-
-        For Each index As Class_GridSpace In game.gridSpaces
-            If index.selected = True Then
-                e.Graphics.DrawRectangle(Pens.Yellow, index.gridRect)
-                e.Graphics.FillRectangle(Brushes.Yellow, index.gridRect)
-            ElseIf index.selected = False Then
-                e.Graphics.DrawRectangle(Pens.Black, index.gridRect)
-                e.Graphics.FillRectangle(Brushes.Black, index.gridRect)
-            End If
-
-        Next
+        Draw_Space(e)
+        e.Graphics.Flush()
+        'e.Dispose()
     End Sub
 
     Private Sub drawBox_MouseMove(sender As Object, e As MouseEventArgs) Handles drawBox.MouseMove
-        pp = drawBox.PointToClient(MousePosition)
+        prevPoint = drawBox.PointToClient(MousePosition)
+    End Sub
+
+    Private Sub drawBox_MouseEnter(sender As Object, e As EventArgs) Handles drawBox.MouseEnter
+        Cursor.Hide()
+    End Sub
+
+    Private Sub drawBox_MouseLeave(sender As Object, e As EventArgs) Handles drawBox.MouseLeave
+        Cursor.Show()
+    End Sub
+
+    Private Sub FormMain_MouseClick(sender As Object, e As MouseEventArgs) Handles Me.MouseClick
+        If e.Button = MouseButtons.Left Then
+            gameTimer.Start()
+            game.GameState = Class_Game.State.Running
+        ElseIf e.Button = MouseButtons.Right Then
+            ' clear all spaces
+            'on Right Click
+            game.Clear_Selected()
+        End If
     End Sub
 End Class
