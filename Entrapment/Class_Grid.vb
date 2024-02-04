@@ -1,5 +1,4 @@
 ﻿Public Class Class_Grid
-    Friend gridSpaces As New List(Of Class_GridSpace)
     Public gridSpan As Integer
     Public verticalFit As Integer
     Public horizontalFit As Integer = 20
@@ -18,6 +17,21 @@
         End Set
     End Property
 
+    Public Function Load_Spaces() As List(Of Class_Space)
+        Dim spaces As New List(Of Class_Space)
+        ' Fix This
+        Dim _image As Bitmap = SystemIcons.Error.ToBitmap
+        Dim p As Point
+        For y = 0 To (verticalFit - 1)
+            For x = 0 To (horizontalFit - 1)
+                p.X = x * gridSpan
+                p.Y = y * gridSpan
+                spaces.Add(New Class_Space(p, gridSpan, _image))
+            Next x
+        Next y
+        Return spaces
+    End Function
+
     Public Sub Draw_Grid(e As Graphics)
         Dim p1 As Point
         Dim p2 As Point
@@ -34,56 +48,7 @@
         Next i
     End Sub
 
-    Public Sub Draw_Spaces(e As PaintEventArgs)
-        For Each space As Class_GridSpace In gridSpaces
-            If space.IsDrawable Then
-                space.Draw_Space(e)
-                space.IsDrawable = False
-            End If
-        Next
-    End Sub
-
-    Public Sub Load_Spaces()
-        Dim p As Point
-        For y = 0 To (verticalFit - 1)
-            For x = 0 To (horizontalFit - 1)
-                p.X = x * gridSpan
-                p.Y = y * gridSpan
-                gridSpaces.Add(New Class_GridSpace(p, gridSpan))
-            Next x
-        Next y
-    End Sub
-
-    Public Sub Highlight_Spaces(_point As Point)
-        For Each space As Class_GridSpace In gridSpaces
-            If space.rectangle.Contains(_point) Then
-                'FIX image handling
-                'i.image = i.highlightImage
-                space.Highlight_Space()
-            Else
-                'DeSelect Space
-                space.Highlight_Space()
-            End If
-        Next
-    End Sub
-
-    Public Sub Select_Spaces(_point As Point)
-        For Each space As Class_GridSpace In gridSpaces
-            If space.rectangle.Contains(_point) = True Then
-                'select space
-                'add space to temp list for drawing
-                space.Select_Space()
-            End If
-        Next
-    End Sub
-
-    Public Sub Clear_Selected()
-        For Each i As Class_GridSpace In gridSpaces
-            i.selected = False
-        Next
-    End Sub
-
-    Public Function Calculate_Grid()
+    Public Sub Calculate_Grid()
         'FIX THIS
         ' Grab current screen size
         clientSize = My.Forms.FormMain.ClientRectangle.Size
@@ -94,7 +59,7 @@
         verticalFit = boardHeight \ gridSpan
         verticalStop = gridSpan * (boardHeight \ gridSpan)
         horizontalStop = gridSpan * (boardWidth \ gridSpan)
-        Return (horizontalStop * (boardHeight \ gridSpan))
-    End Function
+        numSpaces = horizontalFit * verticalFit
+    End Sub
 
 End Class

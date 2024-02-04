@@ -44,7 +44,7 @@ Partial Class FormMain
         ' gameTimer
         ' 
         gameTimer.Enabled = True
-        gameTimer.Interval = 20
+        gameTimer.Interval = 30
         ' 
         ' FormMain
         ' 

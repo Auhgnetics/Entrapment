@@ -1,32 +1,47 @@
 ﻿Public Class Class_Deck
-    'refer to this
-    Private sourceDeck As New List(Of Class_Tile)
-    Public Property Deck As List(Of Class_Tile)
-        Get
-            Return sourceDeck
-        End Get
-        Set(value As List(Of Class_Tile))
-            sourceDeck = value
-        End Set
-    End Property
 
-    Public Function Load_Deck()
+    Public Sub Shuffle_Deck(ByRef TEMPDECK As List(Of Class_Tile))
+        Dim RANDOMVALUE As Integer
+        Dim Iter As Integer = 0
+        Dim SORTMAX As Integer = TEMPDECK.Count
+        'copy the deck
+        Dim SORTDECK As New SortedList(Of Integer, Class_Tile)
+        Dim CLONEDECK As New List(Of Class_Tile)
+        Dim TEMPTILE As Class_Tile
+        'Create random numbers and store in a list
+        Randomize()
+        RANDOMVALUE = Random.Shared.Next
+        For S = 0 To 3
+            For I = TEMPDECK.Count - 1 To 1 Step -1
+                RANDOMVALUE = Random.Shared.Next(1, SORTMAX)
+                TEMPTILE = TEMPDECK(RANDOMVALUE)
+                TEMPDECK(RANDOMVALUE) = TEMPDECK(I)
+                TEMPDECK(I) = TEMPTILE
+            Next I
+        Next s
+    End Sub
+
+    Public Function Load_Deck() As List(Of Class_Tile)
+        Dim sourceDeck As New List(Of Class_Tile)
         Dim fileDeck As IO.StreamReader
         Dim deckSize As Short
+        Dim typeAmount As Short
         Dim deckPointF As PointF
-        Dim imageName As String
-        Dim imageLoader As Bitmap
+        Dim tempBitmap As Bitmap
         'load descriptor file and initialize tiles 
         fileDeck = New IO.StreamReader("Deck.txt")
-        deckSize = fileDeck.ReadLine
-        imageName = fileDeck.ReadLine()
-        'image loader for Deck
-        For I = 0 To deckSize - 1
-            imageLoader = Image.FromFile(imageName)
-            'set deckPoint to start location
-            sourceDeck.Add(New Class_Tile(Class_Tile.locations.Deck, deckPointF, False, Color.Aqua, Color.Cornsilk, imageLoader))
-        Next
-        imageLoader.Dispose()
+        typeAmount = fileDeck.ReadLine
+        deckSize = fileDeck.ReadLine '// read for deck size and number of types
+        For typeNumber = 0 To typeAmount - 1
+            'switch types and image for that type
+            'get image from image pool
+            For imageNumber = 0 To 8    '// 9 tile images
+                'set deckPoint to start location
+                tempBitmap = FormMain.imageData.bitmapList(imageNumber).Clone()
+                sourceDeck.Add(New Class_Tile(typeNumber, Class_Tile.locations.Deck, deckPointF, False, Color.Aqua, Color.Cornsilk, tempBitmap))
+            Next imageNumber
+        Next typeNumber
+        tempBitmap.Dispose()
         ' close any files
         fileDeck.Close()
         fileDeck.Dispose()

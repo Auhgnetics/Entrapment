@@ -1,31 +1,33 @@
 ﻿Public Class FormMain
     Friend game As New Class_Game
-    Friend deckTiles As New List(Of Class_Tile)
+    Friend GAME_DECK As New List(Of Class_Tile)
     Friend deck As New Class_Deck
     Friend grid As New Class_Grid
+    Public imageData As New Class_ImageData
+    Public imagePool As New Class_ImageData
     Dim out As IO.StreamWriter
-    Public gameGraphics As Graphics
-    Dim t1 As DateTime
-    Dim t2 As DateTime
+    Friend gameGraphics As Graphics
+    Dim imagePointer As IntPtr
+    Friend gridSpaces As New List(Of Class_Space)
+    Dim timeDelta_1 As DateTime
+    Dim timeDelta_2 As DateTime
     Dim tempClickPoint As Point
-    Dim td As TimeSpan
+    Dim GameTimeSpan As TimeSpan
     Dim prevPoint As Point
-
-    Dim gs As Class_GridSpace
+    Friend drawTime As Boolean = True
 
     Private Sub FormMain_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        ' Initialize the game loop and set state to STOPPED
         game.GameState = Class_Game.State.Stopped
         gameTimer.Stop()
         ' Fix This.  Make CLIP REGIOINS
         drawBox.Dock = DockStyle.Right
-        'get total number of playable grid spaces
-        'put this into Load_Spaces-Class_Grid
-        grid.NumberOfSpaces = grid.Calculate_Grid()
+        grid.Calculate_Grid() 'init Grid.numSpaces
         drawBox.Width = grid.boardWidth
-        deckTiles = deck.Load_Deck() 'Initialize the deck size
-        ' and contents
-        grid.Load_Spaces()
+        imageData.Load_Bitmaps()
+        GAME_DECK = deck.Load_Deck()
+        deck.Shuffle_Deck(GAME_DECK)
+        gridSpaces = grid.Load_Spaces()
+
     End Sub
 
     Private Sub FormMain_KeyDown(sender As Object, e As KeyEventArgs) Handles MyBase.KeyDown
@@ -35,31 +37,22 @@
         End Select
     End Sub
 
-    Private Sub drawBox_Click(sender As Object, e As MouseEventArgs)
-
-        If e.Button = MouseButtons.Left Then
-            tempClickPoint = drawBox.PointToClient(MousePosition)
-            'get which grid is clicked
-            grid.Select_Spaces(tempClickPoint)
-        ElseIf e.Button = MouseButtons.Right Then
-            ' Right click
-        End If
-    End Sub
-
     Private Sub gameTimer_Tick(sender As Object, e As EventArgs) Handles gameTimer.Tick
-        grid.Highlight_Spaces(prevPoint)
-
-        'Draw_Grid()
+        'drawTime = True
         drawBox.Invalidate()
     End Sub
 
-
-
     Private Sub drawBox_Paint(sender As Object, e As PaintEventArgs) Handles drawBox.Paint
+
         If game.GameState = Class_Game.State.Running Then
-            grid.Draw_Spaces(e)
-            e.Graphics.Flush()
+            grid.Draw_Grid(e.Graphics)
+            For i = 0 To gridSpaces.Count - 1
+                If gridSpaces(i).Check_Grid(prevPoint) = True Then
+                    gridSpaces(i).Draw_Highlighted(e)
+                End If
+            Next i
         End If
+        ' drawTime = False
     End Sub
 
     Private Sub drawBox_MouseMove(sender As Object, e As MouseEventArgs) Handles drawBox.MouseMove
@@ -67,21 +60,30 @@
     End Sub
 
     Private Sub drawBox_MouseEnter(sender As Object, e As EventArgs) Handles drawBox.MouseEnter
-        Cursor.Hide()
+        'Cursor.Hide()
     End Sub
 
     Private Sub drawBox_MouseLeave(sender As Object, e As EventArgs) Handles drawBox.MouseLeave
-        Cursor.Show()
+        'Cursor.Show()
     End Sub
 
-    Private Sub FormMain_MouseClick(sender As Object, e As MouseEventArgs) Handles Me.MouseClick
+    Private Sub FormMain_MouseClick(sender As Object, e As MouseEventArgs) Handles MyBase.MouseClick
         If e.Button = MouseButtons.Left Then
             gameTimer.Start()
             game.GameState = Class_Game.State.Running
         ElseIf e.Button = MouseButtons.Right Then
             ' clear all spaces
             'on Right Click
-            grid.Clear_Selected()
+        End If
+    End Sub
+
+    Private Sub drawBox_MouseClick(sender As Object, e As MouseEventArgs) Handles drawBox.MouseClick
+        If e.Button = MouseButtons.Left Then
+            tempClickPoint = drawBox.PointToClient(MousePosition)
+            'get which grid is clicked
+            ' game.Select_Spaces(tempClickPoint)
+        ElseIf e.Button = MouseButtons.Right Then
+            ' Right click
         End If
     End Sub
 End Class

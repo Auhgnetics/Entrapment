@@ -60,6 +60,19 @@
             imageValue = value
         End Set
     End Property
+    Public Property Value As Integer
+        Get
+            Return tileValue
+        End Get
+        Set(value As Integer)
+            tileValue = value
+        End Set
+    End Property
+    Public ReadOnly Property copyTile As Class_Tile
+        Get
+            Return Me
+        End Get
+    End Property
     Private locationValue As locations
     Private pointValue As PointF
     Private rectValue As RectangleF
@@ -67,9 +80,11 @@
     Private colorValue As Color
     Private borderColorValue As Color
     Private imageValue As Image
-    Public Sub New(ByVal _location As locations, ByVal _point As PointF, ByVal _select As Boolean, ByVal _color As Color, ByVal _backColor As Color, ByRef _image As Bitmap)
+    Private tileValue As Integer
+    Public Sub New(ByVal _tileValue As Integer, ByVal _location As locations, ByVal _point As PointF, ByVal _select As Boolean, ByVal _color As Color, ByVal _backColor As Color, ByRef _image As Bitmap)
         MyBase.New()
         ' Initailize each Tile object using an iterator
+        tileValue = _tileValue
         point = _point
         location = _location
         selected = _select
@@ -77,6 +92,17 @@
         borderColor = _backColor
         image = _image
     End Sub
+    Public Sub Draw_Tile(ByRef e As Graphics)
+        e.DrawImage(image, rectangleF)
+    End Sub
+    Public Function Check_Grid(mousePosition As Point) As Boolean
+        If rectValue.Contains(mousePosition) Then
+            selected = True
+            Return True
+        Else
+            Return False
+        End If
+    End Function
 
     ' Deconstructor???
 
