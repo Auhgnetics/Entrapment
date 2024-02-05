@@ -1,17 +1,31 @@
 ﻿Public Class Class_ImageData
     Private gameBitmap As Bitmap
-    Public bitmapList As New List(Of Bitmap)
+    ' Need to be public?
+    Public bitmapList As New SortedList(Of Integer, Bitmap)
+    Public Enum ImageName As Integer
+        One
+        Two
+        Three
+        Four
+        Five
+        Six
+        Seven
+        Eight
+        Nine
+        Ten
+    End Enum
 
     Public Sub Load_Bitmaps()
+        Dim IMGNAME As ImageName
         Dim dir As String
-        dir = My.Resources.dirString
+        Dir = My.Resources.dirString
         Dim myFile As String
         Dim tempImage As Bitmap
-        Dim tempFile As New IO.StreamReader(dir)
+        Dim tempFile As New IO.StreamReader(Dir)
         For thisFile As Integer = 1 To 10
             myFile = tempFile.ReadLine()
             tempImage = Image.FromFile(myFile.ToString)
-            bitmapList.Add(tempImage.Clone())
+            bitmapList.Add(thisFile, tempImage.Clone())
             tempImage.Dispose()
         Next thisFile
     End Sub

@@ -1,4 +1,5 @@
-﻿Public Class Class_Space
+﻿Imports Entrapment.Class_Tile
+Public Class Class_Space
     Public Property IsDrawable
         Get
             Return drawable
@@ -23,8 +24,16 @@
             highlightValue = value
         End Set
     End Property
+    Public Property Tile As Class_Tile
+        Get
+            Return tileValue
+        End Get
+        Set(value As Class_Tile)
+            tileValue = value
+        End Set
+    End Property
     Private gridPoint As Point
-    Private rectangleValue As Rectangle
+    Private rectangleValue As RectangleF
     Private selectedValue As Boolean
     Private highlightValue As Boolean
     Private backcolor As Color
@@ -35,11 +44,13 @@
     ' refer to ones loaded in resources
     Private backgroundImage As Bitmap
     Private drawable As Boolean = False
+    'assign on populate
+    Private tileValue As Class_Tile
 
     Public Sub New(ByVal _point As Point, ByVal span As Integer, ByRef _image As Bitmap)
         MyBase.New()
         ' Initailize each Tile object using an iterator
-        rectangleValue = New Rectangle(_point, New Size(span, span))
+        rectangleValue = New RectangleF(_point, New Size(span, span))
         hlColor = Color.Yellow
         hlWidth = 3
         hlPen = New Pen(hlColor, hlWidth)
@@ -76,6 +87,9 @@
             Return True
         End If
     End Function
+    Public Sub Display_Tile(ByRef Tile As Class_Tile)
+        tileValue = Tile
+    End Sub
 
     Public Sub Select_Space()
         If selectedValue = False Then

@@ -36,6 +36,14 @@
             selectedValue = value
         End Set
     End Property
+    Public Property size As Size
+        Get
+            Return sizeValue
+        End Get
+        Set(value As Size)
+            sizeValue = value
+        End Set
+    End Property
     Public Property color As Color
         Get
             Return colorValue
@@ -81,7 +89,8 @@
     Private borderColorValue As Color
     Private imageValue As Image
     Private tileValue As Integer
-    Public Sub New(ByVal _tileValue As Integer, ByVal _location As locations, ByVal _point As PointF, ByVal _select As Boolean, ByVal _color As Color, ByVal _backColor As Color, ByRef _image As Bitmap)
+    Private sizeValue As Size
+    Public Sub New(ByVal _tileValue As Integer, _size As Size, ByVal _location As locations, ByVal _point As PointF, ByVal _select As Boolean, ByVal _color As Color, ByVal _backColor As Color, ByRef _image As Bitmap)
         MyBase.New()
         ' Initailize each Tile object using an iterator
         tileValue = _tileValue
@@ -91,9 +100,13 @@
         color = _color
         borderColor = _backColor
         image = _image
+        sizeValue = _size
     End Sub
-    Public Sub Draw_Tile(ByRef e As Graphics)
-        e.DrawImage(image, rectangleF)
+    Public Overloads Sub Draw_Tile(ByRef e As Graphics)
+        e.DrawImage(image, rectValue)
+    End Sub
+    Public Overloads Sub Draw_Tile(ByRef e As Graphics, rect As RectangleF)
+        e.DrawImage(image, rect)
     End Sub
     Public Function Check_Grid(mousePosition As Point) As Boolean
         If rectValue.Contains(mousePosition) Then

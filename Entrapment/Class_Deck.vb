@@ -1,4 +1,6 @@
-﻿Public Class Class_Deck
+﻿Imports Entrapment.Class_Tile
+
+Public Class Class_Deck
 
     Public Sub Shuffle_Deck(ByRef TEMPDECK As List(Of Class_Tile))
         Dim RANDOMVALUE As Integer
@@ -18,11 +20,11 @@
                 TEMPDECK(RANDOMVALUE) = TEMPDECK(I)
                 TEMPDECK(I) = TEMPTILE
             Next I
-        Next s
+        Next S
     End Sub
 
     Public Function Load_Deck() As List(Of Class_Tile)
-        Dim sourceDeck As New List(Of Class_Tile)
+        Dim tempDeck As New List(Of Class_Tile)
         Dim fileDeck As IO.StreamReader
         Dim deckSize As Short
         Dim typeAmount As Short
@@ -37,15 +39,20 @@
             'get image from image pool
             For imageNumber = 0 To 8    '// 9 tile images
                 'set deckPoint to start location
-                tempBitmap = FormMain.imageData.bitmapList(imageNumber).Clone()
-                sourceDeck.Add(New Class_Tile(typeNumber, Class_Tile.locations.Deck, deckPointF, False, Color.Aqua, Color.Cornsilk, tempBitmap))
+                tempBitmap = FormMain.imageData.bitmapList(imageNumber + 1).Clone
+                tempDeck.Add(New Class_Tile(typeNumber, New Size(FormMain.grid.gridSpan, FormMain.grid.gridSpan), Class_Tile.locations.Deck, deckPointF, False, Color.Aqua, Color.Cornsilk, FormMain.imageData.bitmapList(imageNumber + 1).Clone))
             Next imageNumber
         Next typeNumber
         tempBitmap.Dispose()
         ' close any files
         fileDeck.Close()
         fileDeck.Dispose()
-        Return sourceDeck
-        sourceDeck.Clear()
+        Return tempDeck
+        tempDeck.Clear()
+    End Function
+
+    Public Function Top_Card(ByRef DECK As List(Of Class_Tile))
+        Return DECK(0).copyTile
+        DECK.RemoveAt(0)
     End Function
 End Class
