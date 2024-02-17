@@ -68,7 +68,7 @@
             imageValue = value
         End Set
     End Property
-    Public Property Value As Integer
+    Public Property value As Integer
         Get
             Return tileValue
         End Get
@@ -102,13 +102,21 @@
         image = _image
         sizeValue = _size
     End Sub
-    Public Overloads Sub Draw_Tile(ByRef e As Graphics)
+    Public Overloads Sub PlaceTile(pointF As PointF)
+        pointValue = point
+        rectValue = New RectangleF(pointF, sizeValue)
+    End Sub
+    Public Overloads Sub PlaceTile(rectangleF As RectangleF)
+        rectValue = rectangleF
+        pointValue = rectangleF.Location
+    End Sub
+    Public Overloads Sub DrawTile(ByRef e As Graphics)
         e.DrawImage(image, rectValue)
     End Sub
-    Public Overloads Sub Draw_Tile(ByRef e As Graphics, rect As RectangleF)
+    Public Overloads Sub DrawTile(ByRef e As Graphics, rect As RectangleF)
         e.DrawImage(image, rect)
     End Sub
-    Public Function Check_Grid(mousePosition As Point) As Boolean
+    Public Function CheckGrid(mousePosition As Point) As Boolean
         If rectValue.Contains(mousePosition) Then
             selected = True
             Return True

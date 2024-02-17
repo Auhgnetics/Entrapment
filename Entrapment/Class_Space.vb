@@ -1,11 +1,11 @@
 ﻿Imports Entrapment.Class_Tile
 Public Class Class_Space
-    Public Property IsDrawable
+    Public Property isDrawable
         Get
-            Return drawable
+            Return isDrawableValue
         End Get
         Set(value)
-            drawable = value
+            isDrawableValue = value
         End Set
     End Property
     Public Property rectangle
@@ -16,15 +16,23 @@ Public Class Class_Space
             rectangleValue = value
         End Set
     End Property
-    Public Property highlight As Boolean
+    Public Property selected As Boolean
         Get
-            Return highlightValue
+            Return isSelectedValue
         End Get
         Set(value As Boolean)
-            highlightValue = value
+            isSelectedValue = value
         End Set
     End Property
-    Public Property Tile As Class_Tile
+    Public Property highlighted As Boolean
+        Get
+            Return isHighlightedValue
+        End Get
+        Set(value As Boolean)
+            isHighlightedValue = value
+        End Set
+    End Property
+    Public Property tile As Class_Tile
         Get
             Return tileValue
         End Get
@@ -32,73 +40,61 @@ Public Class Class_Space
             tileValue = value
         End Set
     End Property
-    Private gridPoint As Point
-    Private rectangleValue As RectangleF
-    Private selectedValue As Boolean
-    Private highlightValue As Boolean
+    Public rectangleValue As RectangleF
+    Private isSelectedValue As Boolean
+    Private isHighlightedValue As Boolean
+    Private isDrawableValue As Boolean = False
     Private backcolor As Color
-    Private hlColor As Color
-    Private hlWidth As Integer
-    Private hlPen As Pen
+    Private highlightColor As Color
+    Private highlightWidth As Integer
+    Private highlightPen As Pen
     ' do not hold images - 
     ' refer to ones loaded in resources
     Private backgroundImage As Bitmap
-    Private drawable As Boolean = False
+    Private forgroundImage As Bitmap
     'assign on populate
     Private tileValue As Class_Tile
+    Public Sub HighlightTile()
+        If highlighted = False Then
+            highlighted = True
+        ElseIf highlighted = True Then
+            highlighted = False
+        End If
+    End Sub
 
-    Public Sub New(ByVal _point As Point, ByVal span As Integer, ByRef _image As Bitmap)
+    Public Sub New(ByVal _point As Point, ByVal span As Integer)
         MyBase.New()
         ' Initailize each Tile object using an iterator
         rectangleValue = New RectangleF(_point, New Size(span, span))
-        hlColor = Color.Yellow
-        hlWidth = 3
-        hlPen = New Pen(hlColor, hlWidth)
-        backgroundImage = _image
+        highlightColor = Color.Yellow
+        highlightWidth = 3
+        highlightPen = New Pen(highlightColor, highlightWidth)
     End Sub
 
-    Public Function Check_Grid(mousePosition As Point) As Boolean
+    Public Function CheckGrid(mousePosition As Point) As Boolean
         If rectangleValue.Contains(mousePosition) Then
-            highlightValue = True
+            isHighlightedValue = True
             Return True
         Else
-            highlightValue = False
+            isHighlightedValue = False
             Return False
         End If
     End Function
 
-    Public Sub Draw_Highlighted(ByRef e As PaintEventArgs)
+    Public Sub DrawHighlighted(ByRef e As PaintEventArgs)
         'no overloads draw with black or fill?
-        e.Graphics.DrawRectangle(hlPen, rectangleValue)
+        e.Graphics.DrawRectangle(highlightPen, rectangleValue)
     End Sub
-    Public Sub Draw_Selected(ByRef e As PaintEventArgs)
+    Public Sub DrawSelected(ByRef e As PaintEventArgs)
         e.Graphics.FillRectangle(Brushes.SpringGreen, rectangleValue)
     End Sub
-    Public Sub Draw_Space(ByRef e As PaintEventArgs)
+    Public Sub DrawSpace(ByRef e As PaintEventArgs)
         e.Graphics.DrawImage(backgroundImage, rectangleValue)
     End Sub
-    Public Function is_Selected()
-        Return selectedValue
-    End Function
-    Public Function is_Highlighted()
-        If highlightValue = False Then
-            Return highlightValue
-        Else
-            Return True
-        End If
-    End Function
-    Public Sub Display_Tile(ByRef Tile As Class_Tile)
-        tileValue = Tile
-    End Sub
 
-    Public Sub Select_Space()
-        If selectedValue = False Then
-            selectedValue = True
-        ElseIf selectedValue = True Then
-            selectedValue = False
-        End If
+    Public Sub SelectSpace()
+        selected = True
     End Sub
-
 
     ' Deconstructor???
 End Class

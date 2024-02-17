@@ -1,6 +1,27 @@
-﻿Imports Entrapment.Class_Tile
+﻿Imports System.Windows.Forms.VisualStyles.VisualStyleElement.TrackBar
 
 Public Class Class_Deck
+    Public PLAY_DECK As New List(Of Class_Tile)
+    Public BOARD_DECK As New List(Of Class_Tile)
+    Dim NEWFROMDECK As Boolean = False
+    Public DRAWTILES As Boolean = False
+    Dim DRAWTILECLICK As Point
+    Dim mouseGridIndex As Integer
+    Public Sub DrawSpaces(gridSpaces As List(Of Class_Space), e As PaintEventArgs)
+        For i = 0 To gridSpaces.Count - 1
+            If gridSpaces(i).CheckGrid(FormMain.currentMouse) = True Then
+                mouseGridIndex = i
+                FormMain.gridSpaces(i).DrawHighlighted(e)
+            End If
+            If gridSpaces(i).isDrawable Then
+                gridSpaces(i).DrawSpace(e)
+            End If
+        Next i
+    End Sub
+
+    Public Sub DealFromDeck(currentMouse As Point, gridSpaceIndex As Integer)
+
+    End Sub
 
     Public Sub Shuffle_Deck(ByRef TEMPDECK As List(Of Class_Tile))
         Dim RANDOMVALUE As Integer
@@ -40,19 +61,15 @@ Public Class Class_Deck
             For imageNumber = 0 To 8    '// 9 tile images
                 'set deckPoint to start location
                 tempBitmap = FormMain.imageData.bitmapList(imageNumber + 1).Clone
-                tempDeck.Add(New Class_Tile(typeNumber, New Size(FormMain.grid.gridSpan, FormMain.grid.gridSpan), Class_Tile.locations.Deck, deckPointF, False, Color.Aqua, Color.Cornsilk, FormMain.imageData.bitmapList(imageNumber + 1).Clone))
+                tempDeck.Add(New Class_Tile(typeNumber, New Size(FormMain.boardGrid.gridSpan, FormMain.boardGrid.gridSpan), Class_Tile.locations.Deck, deckPointF, False, Color.Aqua, Color.Cornsilk, FormMain.imageData.bitmapList(imageNumber + 1).Clone))
             Next imageNumber
         Next typeNumber
         tempBitmap.Dispose()
         ' close any files
         fileDeck.Close()
         fileDeck.Dispose()
+        FormMain.LCardsRemaining.Text = tempDeck.Count
         Return tempDeck
         tempDeck.Clear()
-    End Function
-
-    Public Function Top_Card(ByRef DECK As List(Of Class_Tile))
-        Return DECK(0).copyTile
-        DECK.RemoveAt(0)
     End Function
 End Class

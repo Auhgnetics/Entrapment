@@ -16,18 +16,18 @@
     End Enum
 
     Public Sub Load_Bitmaps()
-        Dim IMGNAME As ImageName
-        Dim dir As String
-        Dir = My.Resources.dirString
-        Dim myFile As String
+        Dim imageName As ImageName
+        Dim imageDirectory As String
+        imageDirectory = My.Resources.dirString
+        Dim imageDataFileName As String
         Dim tempImage As Bitmap
-        Dim tempFile As New IO.StreamReader(Dir)
-        For thisFile As Integer = 1 To 10
-            myFile = tempFile.ReadLine()
-            tempImage = Image.FromFile(myFile.ToString)
-            bitmapList.Add(thisFile, tempImage.Clone())
+        Dim tempImageFile As New IO.StreamReader(imageDirectory)
+        For thisImageNumber As Integer = 1 To 10
+            imageDataFileName = tempImageFile.ReadLine()
+            tempImage = Image.FromFile(imageDataFileName.ToString)
+            bitmapList.Add(thisImageNumber, tempImage.Clone())
             tempImage.Dispose()
-        Next thisFile
+        Next thisImageNumber
     End Sub
     Public Function Get_Image(i As Integer)
         Return bitmapList(i)

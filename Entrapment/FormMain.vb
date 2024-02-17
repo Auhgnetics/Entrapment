@@ -1,39 +1,24 @@
 ﻿
 
 Public Class FormMain
-    Friend game As New Class_Game
-    'FIX
-    Public PLAY_DECK As New List(Of Class_Tile)
-    Public BOARD_DECK As New List(Of Class_Tile)
-    Dim NEWFROMDECK As Boolean = False
-    Dim DRAWTILES As Boolean = False
-    Dim DRAWTILECLICK As Point
-    Friend decks As New Class_Deck
-    Friend grid As New Class_Grid
+    Public gameActions As New Class_Game
+    Public decks As New Class_Deck
+    Public boardGrid As New Class_Grid
     Public imageData As New Class_ImageData
-    Dim out As IO.StreamWriter
-    Friend gameGraphics As Graphics
-    Dim imagePointer As IntPtr
-    Friend gridSpaces As New List(Of Class_Space)
-    Dim timeDelta_1 As DateTime
-    Dim timeDelta_2 As DateTime
-    Dim ClickPoint As Point
-    Dim GameTimeSpan As TimeSpan
-    Dim MOVINGMOUSE As Point
-    Friend drawTime As Boolean = True
+    Public gridSpaces As New List(Of Class_Space)
+    Dim clickPoint As Point
+    Public currentMouse As Point
 
     Private Sub FormMain_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        game.GameState = Class_Game.State.Stopped
+        'Stop timmers / Set Game State
+        gameActions.GameState = Class_Game.State.Stopped
         gameTimer.Stop()
-        ' Fix This.  Make CLIP REGIOINS
-        drawBox.Dock = DockStyle.Right
-        grid.Calculate_Grid() 'init Grid.numSpaces
-        drawBox.Width = grid.boardWidth
+        boardGrid.CalculateGrid() 'init Grid.numSpaces
+        drawBox.Width = boardGrid.boardWidth
+        gridSpaces = boardGrid.LoadSpaces()
         imageData.Load_Bitmaps()
-        PLAY_DECK = decks.Load_Deck()
-        decks.Shuffle_Deck(PLAY_DECK)
-        gridSpaces = grid.Load_Spaces()
-
+        decks.PLAY_DECK = decks.Load_Deck()
+        decks.Shuffle_Deck(decks.PLAY_DECK)
     End Sub
 
     Private Sub FormMain_KeyDown(sender As Object, e As KeyEventArgs) Handles MyBase.KeyDown
@@ -44,65 +29,36 @@ Public Class FormMain
     End Sub
 
     Private Sub gameTimer_Tick(sender As Object, e As EventArgs) Handles gameTimer.Tick
-        'drawTime = True
-        MOVINGMOUSE = drawBox.PointToClient(MousePosition)
-        If NEWFROMDECK Then
-            DRAWTILES = True
-            DRAWTILECLICK = MOVINGMOUSE
-            NEWFROMDECK = False
-        End If
+        ' 16ms for ~60 FPS
+        currentMouse = drawBox.PointToClient(MousePosition)
         drawBox.Invalidate()
     End Sub
 
     Private Sub drawBox_Paint(sender As Object, e As PaintEventArgs) Handles drawBox.Paint
-        Dim TEMPGRIDINDEX As Integer
-        If game.GameState = Class_Game.State.Running Then
-            grid.Draw_Grid(e.Graphics)
 
-            For i = 0 To gridSpaces.Count - 1
-                If gridSpaces(i).Check_Grid(MOVINGMOUSE) = True Then
-                    TEMPGRIDINDEX = i
-                    gridSpaces(i).Draw_Highlighted(e)
-                End If
-            Next i
+        If gameActions.GameState = Class_Game.State.Running Then
 
-            If DRAWTILES Then
-                'move tile from deck to board
-                BOARD_DECK.Insert(0, PLAY_DECK(0))
-                BOARD_DECK(0).point = DRAWTILECLICK
-                BOARD_DECK(0).rectangleF = gridSpaces(TEMPGRIDINDEX).rectangle
-                'draw tile
+            'Draw board and grid spaces
+            boardGrid.DrawGrid(e.Graphics)
 
-                'DRAWFROMDECK = False
-                ' draww alll tiles that need to be displayed
-                '\\ FIX ALL THIS \\
-                ' YOU NEED TO CHANGE IMAGES ON <SPACES>
-                'NOT MAKE MORE DATE TO DRAW
+            'Draw spaces under mouse
+            'If mouse is on board
+            If drawBox.DisplayRectangle.Contains(currentMouse) Then
+                For Each Space As Class_Space In gridSpaces
+                    If Space.rectangleValue.Contains(currentMouse) Then
+                        Space.DrawHighlighted(e)
+                    End If
+                Next
             End If
-            DRAWTILES = False
-            For Each DRAWTILE As Class_Tile In BOARD_DECK
-                DRAWTILE.Draw_Tile(e.Graphics)
-            Next
+
+
         End If
-        ' drawTime = False
-    End Sub
-
-    Private Sub drawBox_MouseMove(sender As Object, e As MouseEventArgs) Handles drawBox.MouseMove
-        'moved old click capture to timer
-    End Sub
-
-    Private Sub drawBox_MouseEnter(sender As Object, e As EventArgs) Handles drawBox.MouseEnter
-        'Cursor.Hide()
-    End Sub
-
-    Private Sub drawBox_MouseLeave(sender As Object, e As EventArgs) Handles drawBox.MouseLeave
-        'Cursor.Show()
     End Sub
 
     Private Sub FormMain_MouseClick(sender As Object, e As MouseEventArgs) Handles MyBase.MouseClick
         If e.Button = MouseButtons.Left Then
             gameTimer.Start()
-            game.GameState = Class_Game.State.Running
+            gameActions.GameState = Class_Game.State.Running
         ElseIf e.Button = MouseButtons.Right Then
             ' clear all spaces
             'on Right Click
@@ -111,10 +67,8 @@ Public Class FormMain
 
     Private Sub drawBox_MouseClick(sender As Object, e As MouseEventArgs) Handles drawBox.MouseClick
         If e.Button = MouseButtons.Left Then
-            ClickPoint = drawBox.PointToClient(MousePosition)
-            NEWFROMDECK = True
-            'get which grid is clicked
-            ' game.Select_Spaces(tempClickPoint)
+            clickPoint = drawBox.PointToClient(MousePosition)
+
         ElseIf e.Button = MouseButtons.Right Then
             ' Right click
         End If

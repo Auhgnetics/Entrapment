@@ -25,26 +25,48 @@ Partial Class FormMain
         components = New ComponentModel.Container()
         drawBox = New PictureBox()
         gameTimer = New Timer(components)
+        lable_text_cardsRemaining = New Label()
+        LCardsRemaining = New Label()
         CType(drawBox, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
         ' 
         ' drawBox
         ' 
         drawBox.AccessibleRole = AccessibleRole.None
-        drawBox.Anchor = AnchorStyles.Bottom Or AnchorStyles.Right
         drawBox.BackColor = SystemColors.AppWorkspace
         drawBox.BackgroundImageLayout = ImageLayout.None
-        drawBox.Location = New Point(663, 94)
+        drawBox.Dock = DockStyle.Right
+        drawBox.Location = New Point(788, 0)
         drawBox.Margin = New Padding(0)
         drawBox.Name = "drawBox"
-        drawBox.Size = New Size(331, 417)
+        drawBox.Size = New Size(331, 577)
         drawBox.TabIndex = 0
         drawBox.TabStop = False
         ' 
         ' gameTimer
         ' 
         gameTimer.Enabled = True
-        gameTimer.Interval = 30
+        gameTimer.Interval = 16
+        ' 
+        ' lable_text_cardsRemaining
+        ' 
+        lable_text_cardsRemaining.AutoSize = True
+        lable_text_cardsRemaining.Font = New Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
+        lable_text_cardsRemaining.Location = New Point(12, 9)
+        lable_text_cardsRemaining.Name = "lable_text_cardsRemaining"
+        lable_text_cardsRemaining.Size = New Size(107, 17)
+        lable_text_cardsRemaining.TabIndex = 1
+        lable_text_cardsRemaining.Text = "Cards Remaining"
+        ' 
+        ' LCardsRemaining
+        ' 
+        LCardsRemaining.AutoSize = True
+        LCardsRemaining.Font = New Font("Segoe UI", 20.25F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
+        LCardsRemaining.Location = New Point(12, 26)
+        LCardsRemaining.Name = "LCardsRemaining"
+        LCardsRemaining.Size = New Size(47, 37)
+        LCardsRemaining.TabIndex = 2
+        LCardsRemaining.Text = "00"
         ' 
         ' FormMain
         ' 
@@ -54,6 +76,8 @@ Partial Class FormMain
         CausesValidation = False
         ClientSize = New Size(1119, 577)
         ControlBox = False
+        Controls.Add(LCardsRemaining)
+        Controls.Add(lable_text_cardsRemaining)
         Controls.Add(drawBox)
         DoubleBuffered = True
         FormBorderStyle = FormBorderStyle.None
@@ -67,9 +91,12 @@ Partial Class FormMain
         WindowState = FormWindowState.Maximized
         CType(drawBox, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
+        PerformLayout()
     End Sub
 
     Friend WithEvents drawBox As PictureBox
     Friend WithEvents gameTimer As Timer
+    Friend WithEvents lable_text_cardsRemaining As Label
+    Friend WithEvents LCardsRemaining As Label
 
 End Class

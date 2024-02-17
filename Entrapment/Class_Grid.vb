@@ -7,32 +7,31 @@
     Public boardHeight As Integer
     Public verticalStop As Short
     Public horizontalStop As Short
-    Private numSpaces As Integer
+    Private numberOfSpacesValue As Integer
+
     Public Property NumberOfSpaces As Integer
         Get
-            Return numSpaces
+            Return numberOfSpacesValue
         End Get
         Set(value As Integer)
-            numSpaces = value
+            numberOfSpacesValue = value
         End Set
     End Property
 
-    Public Function Load_Spaces() As List(Of Class_Space)
+    Public Function LoadSpaces() As List(Of Class_Space)
         Dim spaces As New List(Of Class_Space)
-        ' Fix This
-        Dim _image As Bitmap = SystemIcons.Error.ToBitmap
         Dim p As Point
         For y = 0 To (verticalFit - 1)
             For x = 0 To (horizontalFit - 1)
                 p.X = x * gridSpan
                 p.Y = y * gridSpan
-                spaces.Add(New Class_Space(p, gridSpan, _image))
+                spaces.Add(New Class_Space(p, gridSpan))
             Next x
         Next y
         Return spaces
     End Function
 
-    Public Sub Draw_Grid(e As Graphics)
+    Public Sub DrawGrid(e As Graphics)
         Dim p1 As Point
         Dim p2 As Point
         For i = 0 To boardWidth Step gridSpan
@@ -48,8 +47,20 @@
         Next i
     End Sub
 
-    Public Sub Calculate_Grid()
-        'FIX THIS
+    Public Sub DrawSpaces(ByRef Spaces As List(Of Class_Space), currentMouse As Point, e As PaintEventArgs)
+        Dim TEMPGRIDINDEX As Integer
+        For i = 0 To Spaces.Count - 1
+            If Spaces(i).CheckGrid(currentMouse) = True Then
+                TEMPGRIDINDEX = i
+                Spaces(i).DrawHighlighted(e)
+            End If
+            If Spaces(i).isDrawable Then
+                Spaces(i).DrawSpace(e)
+            End If
+        Next i
+    End Sub
+
+    Public Sub CalculateGrid()
         ' Grab current screen size
         clientSize = My.Forms.FormMain.ClientRectangle.Size
         'get 75% of width and set Spaces size
@@ -59,7 +70,7 @@
         verticalFit = boardHeight \ gridSpan
         verticalStop = gridSpan * (boardHeight \ gridSpan)
         horizontalStop = gridSpan * (boardWidth \ gridSpan)
-        numSpaces = horizontalFit * verticalFit
+        numberOfSpacesValue = horizontalFit * verticalFit
     End Sub
 
 End Class
