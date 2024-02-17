@@ -16,6 +16,9 @@
     End Enum
 
     Public Sub Load_Bitmaps()
+        'TO DO:
+        'change to load images with pallet
+        'change to load images for memory copy use
         Dim imageName As ImageName
         Dim imageDirectory As String
         imageDirectory = My.Resources.dirString

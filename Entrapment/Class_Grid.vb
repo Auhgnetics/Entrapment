@@ -3,11 +3,14 @@
     Public verticalFit As Integer
     Public horizontalFit As Integer = 20
     Public clientSize As Size
+    Public boardRectangle As Rectangle
     Public boardWidth As Integer
     Public boardHeight As Integer
     Public verticalStop As Short
     Public horizontalStop As Short
     Private numberOfSpacesValue As Integer
+    Public selectRectangle As RectangleF
+    Public gridSpaces As New List(Of Class_Space)
 
     Public Property NumberOfSpaces As Integer
         Get
@@ -31,33 +34,34 @@
         Return spaces
     End Function
 
-    Public Sub DrawGrid(e As Graphics)
+    Public Sub DrawGrid(e As PaintEventArgs)
         Dim p1 As Point
         Dim p2 As Point
         For i = 0 To boardWidth Step gridSpan
             p1.X = i : p1.Y = 0
             p2.X = i : p2.Y = verticalStop
-            e.DrawLine(New Pen(Brushes.Black(), 1), p1, p2)
+            e.Graphics.DrawLine(New Pen(Brushes.Black(), 1), p1, p2)
         Next i
         For i = 0 To verticalStop Step gridSpan
             'If (i * gridSpan) > horizontalStop Then Exit For
             p1.X = 0 : p1.Y = i
             p2.X = boardWidth : p2.Y = i
-            e.DrawLine(Pens.Black, p1, p2)
+            e.Graphics.DrawLine(Pens.Black, p1, p2)
         Next i
+        'update game board rectange
+        boardRectangle = New Rectangle(0, 0, horizontalStop, verticalStop)
     End Sub
-
-    Public Sub DrawSpaces(ByRef Spaces As List(Of Class_Space), currentMouse As Point, e As PaintEventArgs)
-        Dim TEMPGRIDINDEX As Integer
-        For i = 0 To Spaces.Count - 1
-            If Spaces(i).CheckGrid(currentMouse) = True Then
-                TEMPGRIDINDEX = i
-                Spaces(i).DrawHighlighted(e)
-            End If
-            If Spaces(i).isDrawable Then
-                Spaces(i).DrawSpace(e)
-            End If
-        Next i
+    Public Sub DrawSpaces(currentMouse As Point, e As PaintEventArgs)
+        'Only draw if mouse is on game board
+        If boardRectangle.Contains(currentMouse) Then
+            For Each Space As Class_Space In gridSpaces
+                If Space.rectangleValue.Contains(currentMouse) Then
+                    'Update select rectangle in case of click
+                    selectRectangle = Space.rectangle
+                    Space.DrawHighlighted(e)
+                End If
+            Next
+        End If
     End Sub
 
     Public Sub CalculateGrid()

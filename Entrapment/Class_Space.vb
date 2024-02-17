@@ -1,5 +1,4 @@
-﻿Imports Entrapment.Class_Tile
-Public Class Class_Space
+﻿Public Class Class_Space
     Public Property isDrawable
         Get
             Return isDrawableValue

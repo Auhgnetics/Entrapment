@@ -1,45 +1,41 @@
-﻿Imports System.Windows.Forms.VisualStyles.VisualStyleElement.TrackBar
-
+﻿
 Public Class Class_Deck
-    Public PLAY_DECK As New List(Of Class_Tile)
-    Public BOARD_DECK As New List(Of Class_Tile)
-    Dim NEWFROMDECK As Boolean = False
-    Public DRAWTILES As Boolean = False
-    Dim DRAWTILECLICK As Point
-    Dim mouseGridIndex As Integer
-    Public Sub DrawSpaces(gridSpaces As List(Of Class_Space), e As PaintEventArgs)
-        For i = 0 To gridSpaces.Count - 1
-            If gridSpaces(i).CheckGrid(FormMain.currentMouse) = True Then
-                mouseGridIndex = i
-                FormMain.gridSpaces(i).DrawHighlighted(e)
-            End If
-            If gridSpaces(i).isDrawable Then
-                gridSpaces(i).DrawSpace(e)
-            End If
-        Next i
+    Public playDeck As New List(Of Class_Tile)
+    Public boardDeck As New List(Of Class_Tile)
+
+    Public Sub DrawTiles(e As PaintEventArgs)
+        For Each Tile As Class_Tile In boardDeck
+            Tile.DrawTile(e)
+        Next
+    End Sub
+    Public Sub DealTile()
+        Dim tempTile As Class_Tile
+        'Copy first Tile in deck to the board
+        tempTile = playDeck(0)
+        'Update tile with new attributes
+        tempTile.rectangleF = FormMain.boardGrid.selectRectangle
+        playDeck.RemoveAt(0)
+        boardDeck.Add(tempTile)
     End Sub
 
-    Public Sub DealFromDeck(currentMouse As Point, gridSpaceIndex As Integer)
-
-    End Sub
-
-    Public Sub Shuffle_Deck(ByRef TEMPDECK As List(Of Class_Tile))
-        Dim RANDOMVALUE As Integer
-        Dim Iter As Integer = 0
-        Dim SORTMAX As Integer = TEMPDECK.Count
+    Public Sub Shuffle_Deck()
+        Dim randomValue As Integer
+        Dim sortMax As Integer = playDeck.Count
         'copy the deck
-        Dim SORTDECK As New SortedList(Of Integer, Class_Tile)
-        Dim CLONEDECK As New List(Of Class_Tile)
-        Dim TEMPTILE As Class_Tile
+        Dim sortDeck As New SortedList(Of Integer, Class_Tile)
+        Dim cloneDeck As New List(Of Class_Tile)
+        Dim tempTile As Class_Tile
         'Create random numbers and store in a list
         Randomize()
-        RANDOMVALUE = Random.Shared.Next
+        randomValue = Random.Shared.Next
+        'TO DO:
+        'Dosn't seem to random first locaton
         For S = 0 To 3
-            For I = TEMPDECK.Count - 1 To 1 Step -1
-                RANDOMVALUE = Random.Shared.Next(1, SORTMAX)
-                TEMPTILE = TEMPDECK(RANDOMVALUE)
-                TEMPDECK(RANDOMVALUE) = TEMPDECK(I)
-                TEMPDECK(I) = TEMPTILE
+            For I = playDeck.Count - 1 To 1 Step -1
+                randomValue = Random.Shared.Next(1, sortMax)
+                tempTile = playDeck(randomValue)
+                playDeck(randomValue) = playDeck(I)
+                playDeck(I) = tempTile
             Next I
         Next S
     End Sub
@@ -55,6 +51,8 @@ Public Class Class_Deck
         fileDeck = New IO.StreamReader("Deck.txt")
         typeAmount = fileDeck.ReadLine
         deckSize = fileDeck.ReadLine '// read for deck size and number of types
+
+        ''FIX THIS
         For typeNumber = 0 To typeAmount - 1
             'switch types and image for that type
             'get image from image pool

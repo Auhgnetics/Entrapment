@@ -110,13 +110,13 @@
         rectValue = rectangleF
         pointValue = rectangleF.Location
     End Sub
-    Public Overloads Sub DrawTile(ByRef e As Graphics)
-        e.DrawImage(image, rectValue)
+    Public Overloads Sub DrawTile(ByRef e As PaintEventArgs)
+        e.Graphics.DrawImage(image, rectValue)
     End Sub
-    Public Overloads Sub DrawTile(ByRef e As Graphics, rect As RectangleF)
-        e.DrawImage(image, rect)
+    Public Overloads Sub DrawTile(ByRef e As PaintEventArgs, rect As RectangleF)
+        e.Graphics.DrawImage(image, rect)
     End Sub
-    Public Function CheckGrid(mousePosition As Point) As Boolean
+    Public Function CheckTile(mousePosition As Point) As Boolean
         If rectValue.Contains(mousePosition) Then
             selected = True
             Return True
