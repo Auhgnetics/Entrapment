@@ -21,18 +21,16 @@
         End Set
     End Property
 
-    Public Function LoadSpaces() As List(Of Class_Space)
-        Dim spaces As New List(Of Class_Space)
+    Public Sub LoadSpaces()
         Dim p As Point
         For y = 0 To (verticalFit - 1)
             For x = 0 To (horizontalFit - 1)
                 p.X = x * gridSpan
                 p.Y = y * gridSpan
-                spaces.Add(New Class_Space(p, gridSpan))
+                gridSpaces.Add(New Class_Space(p, gridSpan))
             Next x
         Next y
-        Return spaces
-    End Function
+    End Sub
 
     Public Sub DrawGrid(e As PaintEventArgs)
         Dim p1 As Point

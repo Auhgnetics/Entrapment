@@ -23,10 +23,13 @@ Public Class FormMain
         PauseGame()
         boardGrid.CalculateGrid() 'init Grid.numberofspaces
         drawBox.Width = boardGrid.boardWidth
-        boardGrid.gridSpaces = boardGrid.LoadSpaces()
+        boardGrid.LoadSpaces()
         imageData.Load_Bitmaps()
-        deck.playDeck = deck.Load_Deck()
+        deck.Load_Deck()
         deck.Shuffle_Deck()
+        If MsgBox("Press 'Esc' to close demo", MsgBoxStyle.OkOnly, "DEMO") = MsgBoxResult.Ok Then
+            StartGame()
+        End If
     End Sub
 
     Private Sub FormMain_KeyDown(sender As Object, e As KeyEventArgs) Handles MyBase.KeyDown
@@ -65,8 +68,7 @@ Public Class FormMain
 
     Private Sub FormMain_MouseClick(sender As Object, e As MouseEventArgs) Handles MyBase.MouseClick
         If e.Button = MouseButtons.Left Then
-            gameTimer.Start()
-            GameState = State.Running
+            'left
         ElseIf e.Button = MouseButtons.Right Then
             'right click code
         End If

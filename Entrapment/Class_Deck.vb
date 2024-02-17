@@ -9,13 +9,17 @@ Public Class Class_Deck
         Next
     End Sub
     Public Sub DealTile()
-        Dim tempTile As Class_Tile
-        'Copy first Tile in deck to the board
-        tempTile = playDeck(0)
-        'Update tile with new attributes
-        tempTile.rectangleF = FormMain.boardGrid.selectRectangle
-        playDeck.RemoveAt(0)
-        boardDeck.Add(tempTile)
+        If playDeck.Count > 0 Then
+            Dim tempTile As Class_Tile
+            'Copy first Tile in deck to the board
+            tempTile = playDeck(0)
+            'Update tile with new attributes
+            tempTile.rectangleF = FormMain.boardGrid.selectRectangle
+            playDeck.RemoveAt(0)
+            boardDeck.Add(tempTile)
+        Else
+            MsgBox("No More!", MsgBoxStyle.OkOnly, "DEMO")
+        End If
     End Sub
 
     Public Sub Shuffle_Deck()
@@ -40,8 +44,7 @@ Public Class Class_Deck
         Next S
     End Sub
 
-    Public Function Load_Deck() As List(Of Class_Tile)
-        Dim tempDeck As New List(Of Class_Tile)
+    Public Sub Load_Deck()
         Dim fileDeck As IO.StreamReader
         Dim deckSize As Short
         Dim typeAmount As Short
@@ -56,18 +59,16 @@ Public Class Class_Deck
         For typeNumber = 0 To typeAmount - 1
             'switch types and image for that type
             'get image from image pool
-            For imageNumber = 0 To 8    '// 9 tile images
+            For imageNumber = 0 To 9    '// 10 tile images
                 'set deckPoint to start location
                 tempBitmap = FormMain.imageData.bitmapList(imageNumber + 1).Clone
-                tempDeck.Add(New Class_Tile(typeNumber, New Size(FormMain.boardGrid.gridSpan, FormMain.boardGrid.gridSpan), Class_Tile.locations.Deck, deckPointF, False, Color.Aqua, Color.Cornsilk, FormMain.imageData.bitmapList(imageNumber + 1).Clone))
+                playDeck.Add(New Class_Tile(typeNumber, New Size(FormMain.boardGrid.gridSpan, FormMain.boardGrid.gridSpan), Class_Tile.locations.Deck, deckPointF, False, Color.Aqua, Color.Cornsilk, FormMain.imageData.bitmapList(imageNumber + 1).Clone))
             Next imageNumber
         Next typeNumber
         tempBitmap.Dispose()
         ' close any files
         fileDeck.Close()
         fileDeck.Dispose()
-        FormMain.LCardsRemaining.Text = tempDeck.Count
-        Return tempDeck
-        tempDeck.Clear()
-    End Function
+        FormMain.LCardsRemaining.Text = playDeck.Count
+    End Sub
 End Class
